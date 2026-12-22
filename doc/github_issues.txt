@@ -1,0 +1,49 @@
+*github_issues.txt*  GitHub Issues for Vim 9.2                *github-issues*
+
+Requires +job, +popupwin and GitHub CLI. Run gh auth login before starting.
+
+COMMANDS                                                       *:GithubIssues*
+:GithubIssues             Toggle open issues for the current working directory.
+:GithubIssues OWNER/REPO  View the 100 most recent open issues there.
+:GithubIssues *           Choose a repository, 100 results per page.
+
+                                                         *:GithubIssueCreate*
+:GithubIssueCreate             Choose a repository and start a Markdown draft.
+:GithubIssueCreate OWNER/REPO  Start a draft directly without a checkout.
+
+                                                         *:GithubIssueDrafts*
+:GithubIssueDrafts        Resume an unpublished draft from this Vim session.
+
+PICKER                                                *github-issues-mappings*
+  j k / Up Down    Select a row. Click to select, double-click to open.
+  gg / G           Jump to the first or last row.
+  Enter l Right    Choose a repository or read an issue. q closes the reader.
+  1-9 / Space      Open a numbered row or the selected row.
+  /                Fuzzy search this page. Enter applies. Esc clears.
+  h / Backspace    Go back, preserving search and cursor position.
+  r / R            Refresh this page or switch repositories.
+  n                Draft a new issue in the displayed repository.
+  o / y            Open issue in browser or copy URL to the unnamed register.
+  ? / q            Toggle help or close.
+
+DRAFT                                                     *:GithubIssueLabels*
+Keep the first three lines beginning with Title:, Labels: and Assignees:.
+Line four must be blank. Write Markdown starting on line five. Only the title
+is required. Use comma-separated labels and logins, including @me for yourself.
+gL or :GithubIssueLabels opens the first 200 labels. Pick one to toggle it.
+
+                                                          *:GithubIssueSubmit*
+gS or :GithubIssueSubmit shows the repository, title, labels and assignees.
+Y publishes the draft through gh issue create. n returns to editing.
+On success the draft becomes read-only. Its URL is stored in b:github_issue_url.
+On error check :messages and review GitHub before retrying an uncertain result.
+Drafts stay in memory until wiped or Vim exits. Use :close to hide a draft,
+:GithubIssueDrafts to resume it and :bwipeout to discard it.
+
+OPTIONS                                          *g:github_issues_window_side*
+g:github_issues_window_side   'center' (default), 'left' or 'right'.
+                                                 *g:github_issues_window_size*
+g:github_issues_window_size   Content width in columns (default 76).
+
+MIT license. See LICENSE in the plugin directory.
+ vim:tw=78:ts=8:noet:ft=help:norl:
