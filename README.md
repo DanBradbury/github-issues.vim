@@ -4,10 +4,10 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/DanBradbury/github-issues.vim/actions/workflows/tests.yml"><img src="https://github.com/DanBradbury/github-issues.vim/actions/workflows/tests.yml/badge.svg?branch=main&amp;event=push" alt="Vim tests" /></a>
-  <a href="https://github.com/DanBradbury/github-issues.vim/actions/workflows/lint.yml"><img src="https://github.com/DanBradbury/github-issues.vim/actions/workflows/lint.yml/badge.svg?branch=main&amp;event=push" alt="Vinter lint status" /></a>
-  <a href="https://www.vim.org"><img src="https://img.shields.io/badge/Vim-9.2%2B-019733?style=flat-square&amp;logo=vim&amp;logoColor=ffffff" alt="Requires Vim 9.2 or later" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license" /></a>
+  <a href="https://github.com/DanBradbury/github-issues.vim/actions/workflows/tests.yml" target="_blank"><img src="https://img.shields.io/github/actions/workflow/status/DanBradbury/github-issues.vim/tests.yml?branch=main&amp;event=push&amp;style=flat-square&amp;logo=vim&amp;logoColor=ffffff&amp;label=CI&amp;labelColor=1E40AF&amp;color=347D39" alt="CI status" /></a>
+  <a href="https://github.com/DanBradbury/github-issues.vim/actions/workflows/lint.yml" target="_blank"><img src="https://img.shields.io/github/actions/workflow/status/DanBradbury/github-issues.vim/lint.yml?branch=main&amp;event=push&amp;style=flat-square&amp;logo=vim&amp;logoColor=ffffff&amp;label=vinter&amp;labelColor=FAAF3F&amp;color=347D39" alt="vinter lint status" /></a>
+  <a href="https://www.vim.org" target="_blank"><img src="https://img.shields.io/badge/Vim-9.2%2B-019733?style=flat-square&amp;logo=vim&amp;logoColor=ffffff" alt="Requires Vim 9.2 or later" /></a>
+  <a href="https://github.com/DanBradbury/github-issues.vim/blob/main/LICENSE" target="_blank"><img src="https://img.shields.io/github/license/DanBradbury/github-issues.vim?style=flat-square" alt="License" /></a>
 </p>
 
 **github-issues.vim** lets you browse GitHub issues and write new ones in a Markdown buffer. Start in the current checkout or search across repositories accessible to your GitHub CLI account. You can switch the destination mid-draft without losing your work.
