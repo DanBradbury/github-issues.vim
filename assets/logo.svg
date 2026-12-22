@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="GitHub Issues for Vim">
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="#101c2c"/>
+  <g fill="none" stroke="#50de9a" stroke-width="9">
+    <circle cx="55" cy="55" r="32"/>
+    <circle cx="55" cy="55" r="5" fill="#50de9a"/>
+  </g>
+  <path fill="#ecf6ff" stroke="#101c2c" stroke-width="5" stroke-linejoin="round" d="M87 50 102 65 70 97 51 101 55 82Z"/>
+  <path stroke="#101c2c" stroke-width="5" d="m78 58 15 15"/>
+</svg>

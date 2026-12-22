@@ -1,14 +1,32 @@
 <div align="center">
+  <img alt="GitHub Issues for Vim logo" width="120" src="assets/logo.svg" />
   <h1>github-issues.vim</h1>
-  <a href="https://www.vim.org"><img alt="Vim 9.2+" src="https://img.shields.io/badge/Vim-9.2%2B-019733?style=flat-square"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </div>
 
-Create an issue in any repository you can access through GitHub CLI. Check for an existing report, draft in Markdown and review the destination before publishing. The picker uses the same keys as [github-actions.vim](https://github.com/DanBradbury/github-actions.vim). Each plugin works independently.
+<p align="center">
+  <a href="https://github.com/DanBradbury/github-issues.vim/actions/workflows/tests.yml"><img src="https://github.com/DanBradbury/github-issues.vim/actions/workflows/tests.yml/badge.svg?branch=main&amp;event=push" alt="Vim tests" /></a>
+  <a href="https://github.com/DanBradbury/github-issues.vim/actions/workflows/lint.yml"><img src="https://github.com/DanBradbury/github-issues.vim/actions/workflows/lint.yml/badge.svg?branch=main&amp;event=push" alt="Vinter lint status" /></a>
+  <a href="https://www.vim.org"><img src="https://img.shields.io/badge/Vim-9.2%2B-019733?style=flat-square&amp;logo=vim&amp;logoColor=ffffff" alt="Requires Vim 9.2 or later" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license" /></a>
+</p>
 
-## Try it
+**github-issues.vim** lets you browse GitHub issues and write new ones in a Markdown buffer. Start in the current checkout or search across repositories accessible to your GitHub CLI account. You can switch the destination mid-draft without losing your work.
 
-Install Vim 9.2 with popup windows and jobs, install [GitHub CLI](https://cli.github.com/) and run `gh auth login`. From this plugin directory, start Vim with `vim --cmd 'set rtp^=.'`. For a permanent installation put the directory on Vim's runtimepath or in a start package.
+![Vim showing a Markdown draft and a confirmation popup with the repository, title, labels and assignee](assets/preview.svg)
+
+## Install
+
+Use Vim 9.2 or later with `+popupwin` and `+job`. Install [GitHub CLI](https://cli.github.com/) and run `gh auth login`.
+
+With [vim-plug](https://github.com/junegunn/vim-plug), add this line to your plugin list and run `:PlugInstall`.
+
+```vim
+Plug 'DanBradbury/github-issues.vim'
+```
+
+To try a local checkout, run `vim --cmd 'set rtp^=.'` from the plugin directory.
+
+## Create an issue
 
 1. Run `:GithubIssueCreate` to draft in the current checkout. If GitHub CLI cannot resolve it, the repository picker opens. Use `:GithubIssueCreate *` to always pick a repository or `:GithubIssueCreate OWNER/REPO` to target one directly.
 2. Press `A` to add a title. Keep the first three field names and the blank line. The body starts on line 5.
@@ -53,6 +71,13 @@ nnoremap <leader>gn <Cmd>GithubIssueCreate<CR>
 
 ## Development
 
-Run `vim -Nu NONE -n -i NONE -es -V1 -S tests/test.vim` and `vinter .`. The tests use an offline gh fixture. The picker in `autoload/github_issues/picker.vim` shares its Vim9 design and keybindings with the Actions plugin. Each copy lives under a separate autoload namespace. Keep GitHub commands and page-specific logic in `autoload/github_issues.vim`.
+Run the headless integration tests and [Vinter](https://github.com/DanBradbury/vinter) from the project root. The suite uses a fake `gh` executable and works offline.
+
+```sh
+vim -Nu NONE -n -i NONE -es -V1 -S tests/test.vim
+vinter .
+```
+
+The picker in `autoload/github_issues/picker.vim` shares its Vim9 design and keybindings with the Actions plugin. Each copy lives under a separate autoload namespace. Keep GitHub commands and page-specific logic in `autoload/github_issues.vim`.
 
 See [Vim help](doc/github_issues.txt) for details.
