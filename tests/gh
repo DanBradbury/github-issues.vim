@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+case "$1 $2" in
+  "repo view") echo '{"nameWithOwner":"test/local"}' ;;
+  "api user/repos"*) echo '[{"full_name":"test/local"},{"full_name":"org/remote"}]' ;;
+  "issue list")
+    if [ "$4" = org/remote ]; then
+      echo '[]'
+    else
+      echo '[{"title":"Bug report","number":23,"url":"https://example.com/test/local/issues/23","body":"First\r\nSecond"}]'
+    fi ;;
+  "label list")
+    echo '[{"name":"good first issue"},{"name":"bug"}]' ;;
+  "issue create")
+    printf '%s\n' "$@" >> "$GH_TEST_LOG"
+    cat > "$GH_TEST_LOG.body"
+    sleep 0.1
+    if [ "$4" = test/error ]; then
+      echo 'Permission denied' >&2
+      exit 1
+    fi
+    echo "https://example.com/$4/issues/42" ;;
+  *) echo "Unexpected gh call $*" >&2; exit 2 ;;
+esac
