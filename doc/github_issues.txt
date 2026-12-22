@@ -5,14 +5,21 @@ Requires +job, +popupwin and GitHub CLI. Run gh auth login before starting.
 COMMANDS                                                       *:GithubIssues*
 :GithubIssues             Toggle open issues for the current working directory.
 :GithubIssues OWNER/REPO  View the 100 most recent open issues there.
-:GithubIssues *           Choose a repository, 100 results per page.
+:GithubIssues *           Always choose from all accessible repositories.
 
                                                          *:GithubIssueCreate*
-:GithubIssueCreate             Choose a repository and start a Markdown draft.
+:GithubIssueCreate             Draft in the current checkout.
+:GithubIssueCreate *           Always choose the destination before drafting.
 :GithubIssueCreate OWNER/REPO  Start a draft directly without a checkout.
 
                                                          *:GithubIssueDrafts*
 :GithubIssueDrafts        Resume an unpublished draft from this Vim session.
+
+Both commands open the repository picker if gh cannot resolve the working
+directory. Press / to filter by owner or repository name, Enter to apply,
+then Enter to select. Search covers all pages of personal, collaborator and
+organization repositories visible to the active gh account. Press r to reload.
+Within a repository, / filters only the displayed issues.
 
 PICKER                                                *github-issues-mappings*
   j k / Up Down    Select a row. Click to select, double-click to open.
@@ -31,6 +38,10 @@ Keep the first three lines beginning with Title:, Labels: and Assignees:.
 Line four must be blank. Write Markdown starting on line five. Only the title
 is required. Use comma-separated labels and logins, including @me for yourself.
 gL or :GithubIssueLabels opens the first 200 labels. Pick one to toggle it.
+
+                                                            *:GithubIssueRepo*
+gR or :GithubIssueRepo changes the destination of an unpublished draft.
+The text, labels and assignees stay intact. Review them for the new repository.
 
                                                           *:GithubIssueSubmit*
 gS or :GithubIssueSubmit shows the repository, title, labels and assignees.
