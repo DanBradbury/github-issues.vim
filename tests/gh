@@ -29,7 +29,7 @@ case "$1 $2" in
     if [ "$4" = org/remote ]; then
       echo '[]'
     else
-      echo '[{"title":"Bug report","number":23,"url":"https://example.com/test/local/issues/23","body":"First\r\nSecond"}]'
+      printf "%s\n" '[{"title":"Bug report","number":23,"url":"https://example.com/test/local/issues/23","body":"First\r\nSecond"}]'
     fi ;;
   "label list")
     echo '[{"name":"good first issue"},{"name":"bug"}]' ;;
