@@ -4,7 +4,6 @@ import './github_issues/picker.vim' as ui
 
 const TIPS = ['n          New issue', 'Enter      Read issue', 'o          Open in browser',
   'y          Copy URL to unnamed register', 'R          Switch repository']
-var serial: number = 0
 
 def Picker(): void
   ui.Open('GitHub Issues', get(g:, 'github_issues_window_size', 76), get(g:, 'github_issues_window_side', 'center'))
@@ -147,16 +146,31 @@ export def Drafts(): void
   ui.Push('Issue drafts', Load, Handle, ['Enter      Resume editing'])
 enddef
 
+def SwitchDraft(): void
+  if !&modifiable || b:github_issue_sending || !empty(b:github_issue_url)
+    return
+  endif
+  var draft: number = bufnr()
+  Picker()
+  ui.Repositories((name) => {
+    ui.Close()
+    if bufnr() == draft && &modifiable && name !=# b:github_issue_repo
+      execute 'keepalt file ' .. fnameescape($'github-issue://{name}/draft-{draft}')
+      b:github_issue_repo = name
+      echomsg 'Destination changed to ' .. name .. ' · review labels and assignees'
+    endif
+  })
+enddef
+
 def Draft(repo: string): void
   ui.Close()
   if !ui.ValidRepo(repo)
     echoerr 'Use :GithubIssueCreate OWNER/REPO'
     return
   endif
-  serial += 1
   botright new
   setlocal buftype=nowrite bufhidden=hide noswapfile nomodeline
-  execute 'file ' .. fnameescape($'github-issue://{repo}/draft-{serial}')
+  execute 'file ' .. fnameescape($'github-issue://{repo}/draft-{bufnr()}')
   b:github_issue_repo = repo
   b:github_issue_sending = false
   b:github_issue_url = ''
@@ -164,19 +178,53 @@ def Draft(repo: string): void
   setlocal filetype=markdown
   command! -buffer GithubIssueSubmit Submit()
   command! -buffer GithubIssueLabels Labels()
+  command! -buffer GithubIssueRepo SwitchDraft()
+  nnoremap <silent> <buffer> gR <Cmd>GithubIssueRepo<CR>
   nnoremap <silent> <buffer> gS <Cmd>GithubIssueSubmit<CR>
   nnoremap <silent> <buffer> gL <Cmd>GithubIssueLabels<CR>
   cursor(1, 7)
-  echomsg 'A add title · gL labels · gS review and submit · body starts on line 5'
+  echomsg 'A title · gR repository · gL labels · gS review and submit'
+enddef
+
+# Use gh's checkout resolution for both entry points. The lookup page is
+# temporary and must not reappear in history when backing out of a picker.
+def Resolve(repo: string, Choose: func): void
+  if repo ==# '*'
+    ui.Repositories(Choose)
+    return
+  elseif !empty(repo)
+    Choose(repo)
+    return
+  endif
+  def Browse(): void
+    ui.Reset()
+    ui.Repositories(Choose)
+  enddef
+  def Load(): void
+    ui.Request(['gh', 'repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], (output) => {
+      var name: string = trim(output)
+      if ui.ValidRepo(name)
+        ui.Reset()
+        Choose(name)
+      else
+        Browse()
+      endif
+    }, (_) => Browse())
+  enddef
+  ui.Push('Current repository · R search all', Load, (key, _) => {
+    if key ==# 'R'
+      Browse()
+    endif
+  }, ['R          Search all repositories'])
 enddef
 
 export def Create(repo: string): void
-  if empty(repo) || repo ==# '*'
-    Picker()
-    ui.Repositories(Draft)
-  else
+  if !empty(repo) && repo !=# '*'
     Draft(repo)
+    return
   endif
+  Picker()
+  Resolve(repo, Draft)
 enddef
 
 def ReadIssue(repo: string, issue: dict<any>): void
@@ -212,7 +260,7 @@ def Issues(repo: string): void
       endif
     endif
   enddef
-  ui.Push(repo .. '  ›  Open issues  ·  n new', Load, Handle, TIPS)
+  ui.Push(repo .. '  ›  Open issues  ·  n new   R repositories', Load, Handle, TIPS)
 enddef
 
 export def Open(repo: string): void
@@ -225,20 +273,5 @@ export def Open(repo: string): void
     return
   endif
   Picker()
-  if repo ==# '*'
-    ui.Repositories(Issues)
-  elseif !empty(repo)
-    Issues(repo)
-  else
-    ui.Push('Current repository · R repositories', () => {
-      ui.Json(['repo', 'view', '--json', 'nameWithOwner'], (data) => {
-        ui.Reset()
-        Issues(data.nameWithOwner)
-      })
-    }, (key, _) => {
-      if key ==# 'R'
-        ui.Repositories(Issues)
-      endif
-    }, TIPS)
-  endif
+  Resolve(repo, Issues)
 enddef

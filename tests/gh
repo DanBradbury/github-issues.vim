@@ -1,8 +1,30 @@
 #!/bin/sh
 set -eu
 case "$1 $2" in
-  "repo view") echo '{"nameWithOwner":"test/local"}' ;;
-  "api user/repos"*) echo '[{"full_name":"test/local"},{"full_name":"org/remote"}]' ;;
+  "repo view")
+    if [ "${GH_TEST_OUTSIDE:-}" = 1 ]; then
+      echo 'not a git repository' >&2
+      exit 1
+    fi
+    echo test/local ;;
+  "api user/repos"*)
+    case "$*" in
+      *'--paginate --jq .[].full_name') ;;
+      *) echo "Missing pagination or name filter" >&2; exit 1 ;;
+    esac
+    if [ "${GH_TEST_AUTH_ERROR:-}" = 1 ]; then
+      echo 'run gh auth login' >&2
+      exit 1
+    fi
+    echo test/local
+    echo org/remote
+    i=3
+    while [ "$i" -le 100 ]; do
+      echo "test/project-$i"
+      i=$((i + 1))
+    done
+    sleep 0.04
+    printf 'org/remote\r\nteam/older-repository\r\n' ;;
   "issue list")
     if [ "$4" = org/remote ]; then
       echo '[]'

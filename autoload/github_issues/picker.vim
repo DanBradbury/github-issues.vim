@@ -150,7 +150,7 @@ export def Rows(rows: list<dict<any>>, emptyText: string = 'Nothing here yet'): 
   Draw()
 enddef
 
-export def Request(argv: list<string>, Done: func): void
+export def Request(argv: list<string>, Done: func, Failed: func = null_function): void
   Stop()
   var ticket: number = generation
   Message('Loading…')
@@ -159,6 +159,11 @@ export def Request(argv: list<string>, Done: func): void
       return
     endif
     if !empty(err)
+      if Failed != null_function
+        Failed(err)
+        return
+      endif
+      searching = false
       Message('r retry · ' .. err)
       echomsg product .. ' · ' .. Clean(err)
       return
@@ -269,7 +274,7 @@ export def Filter(id: number, key: string): bool
     else
       Help()
     endif
-  elseif key ==# '/' && empty(notice)
+  elseif key ==# '/' && (empty(notice) || notice ==# 'Loading…')
     searching = true
     Draw()
   elseif index(['j', "\<Down>", "\<ScrollWheelDown>"], key) >= 0
@@ -334,25 +339,26 @@ export def ValidRepo(repo: string): bool
   return repo =~# '^[a-zA-Z0-9_][a-zA-Z0-9_-]*/[a-zA-Z0-9_.-]\+$' && repo !~# '/\.\.\=$'
 enddef
 
-export def Repositories(Choose: func, num: number = 1): void
-  var path: string = $'user/repos?sort=pushed&per_page=100&page={num}'
+export def Repositories(Choose: func): void
+  # gh follows Link headers. Extract just the full names from each page so
+  # a single fuzzy search can cover the account without retaining API objects.
   def Load(): void
-    Json(['api', path], (repos) => {
-      var rows: list<dict<any>> = mapnew(repos, (_, repo) => ({text: repo.full_name}))
-      if len(rows) == 100
-        rows->add({text: 'Next 100 repositories →', more: true, style: 'Special'})
-      endif
-      Rows(rows, 'No more repositories · h back')
+    Request(['gh', 'api', 'user/repos?sort=pushed&per_page=100', '--paginate', '--jq', '.[].full_name'], (data) => {
+      var rows: list<dict<any>> = []
+      var seen: dict<bool> = {}
+      for name in split(data, '\r\=\n')
+        if ValidRepo(name) && !has_key(seen, name)
+          seen[name] = true
+          rows->add({text: name})
+        endif
+      endfor
+      Rows(rows, 'No accessible repositories · r retry')
     })
   enddef
   def Handle(key: string, row: dict<any>): void
     if key ==# 'enter' && !empty(row)
-      if has_key(row, 'more')
-        Repositories(Choose, num + 1)
-      else
-        Choose(row.text)
-      endif
+      Choose(row.text)
     endif
   enddef
-  Push($'Repositories  ·  page {num}', Load, Handle, ['Enter      Select repository'])
+  Push('All repositories  ·  / search owner or name', Load, Handle, ['Enter      Select repository'])
 enddef
