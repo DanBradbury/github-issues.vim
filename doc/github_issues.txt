@@ -46,7 +46,8 @@ The text, labels and assignees stay intact. Review them for the new repository.
                                                           *:GithubIssueSubmit*
 gS or :GithubIssueSubmit shows the repository, title, labels and assignees.
 Y publishes the draft through gh issue create. n returns to editing.
-On success the draft becomes read-only. Its URL is stored in b:github_issue_url.
+On success the draft becomes read-only and the issue URL is appended. Press gx
+on the URL to open it. The URL is also stored in b:github_issue_url.
 On error check :messages and review GitHub before retrying an uncertain result.
 Drafts stay in memory until wiped or Vim exits. Use :close to hide a draft,
 :GithubIssueDrafts to resume it and :bwipeout to discard it.

@@ -44,7 +44,7 @@ The cursor should stay on the selected run.
 
 Change the destination at any time before publishing with `gR` or `:GithubIssueRepo`. The draft keeps its text, labels and assignees. Check that they apply to the new repository before you publish.
 
-Drafts live in memory during the Vim session. Close the split with `:close` and reopen it with `:GithubIssueDrafts`. Save a separate copy before quitting Vim if you need one. Failed submissions leave the draft editable. Success records the issue URL and locks the submitted draft.
+Drafts live in memory during the Vim session. Close the split with `:close` and reopen it with `:GithubIssueDrafts`. Save a separate copy before quitting Vim if you need one. Failed submissions leave the draft editable. Success appends the issue URL and locks the submitted draft. Move the cursor onto the URL and press `gx` to open it.
 
 ## Search your repositories
 

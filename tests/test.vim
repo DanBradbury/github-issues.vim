@@ -20,10 +20,10 @@ def Press(keys: string): void
   feedkeys(keys, 'xt')
 enddef
 
-def WaitForSend(): void
+def WaitForSend(draft: number): void
   for i in range(200)
     sleep 10m
-    if !b:github_issue_sending
+    if !getbufvar(draft, 'github_issue_sending')
       return
     endif
   endfor
@@ -70,13 +70,31 @@ assert_false(filereadable(LOG))
 GithubIssueSubmit
 Press('Y')
 GithubIssueSubmit
-WaitForSend()
+WaitForSend(bufnr())
 assert_equal('https://example.com/org/remote/issues/42', b:github_issue_url)
 assert_false(&modifiable)
+assert_equal(['**Body**', '', 'Second line', '', 'Issue created:',
+  'https://example.com/org/remote/issues/42'], getline(5, '$'))
 GithubIssueSubmit
 assert_equal(['issue', 'create', '--repo', 'org/remote', '--title', TITLE,
   '--body-file', '-', '--label', 'good first issue', '--assignee', '@me', '--assignee', 'octocat'], readfile(LOG))
 assert_equal(['**Body**', '', 'Second line'], readfile(LOG .. '.body'))
+
+GithubIssueCreate test/hidden
+setline(1, 'Title: Hidden draft')
+setline(5, 'Hidden body')
+const HIDDEN_DRAFT = bufnr()
+GithubIssueSubmit
+Press('Y')
+close
+const OTHER_BUFFER = bufnr()
+const OTHER_LINES = getline(1, '$')
+WaitForSend(HIDDEN_DRAFT)
+assert_equal(OTHER_BUFFER, bufnr())
+assert_equal(OTHER_LINES, getline(1, '$'))
+assert_equal(['Hidden body', '', 'Issue created:', 'https://example.com/test/hidden/issues/42'],
+  getbufline(HIDDEN_DRAFT, 5, '$'))
+assert_false(getbufvar(HIDDEN_DRAFT, '&modifiable'))
 
 GithubIssueCreate
 for i in range(200)
@@ -126,10 +144,11 @@ GithubIssueCreate test/error
 setline(1, 'Title: Retry me')
 GithubIssueSubmit
 Press('Y')
-WaitForSend()
+WaitForSend(bufnr())
 assert_equal('', b:github_issue_url)
 assert_true(&modifiable)
 assert_equal('Title: Retry me', getline(1))
+assert_equal([''], getline(5, '$'))
 const DRAFT = bufnr()
 close
 GithubIssueDrafts
