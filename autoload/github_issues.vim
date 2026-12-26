@@ -58,6 +58,10 @@ def Send(draft: number, args: list<string>, body: string): void
     if bufexists(draft)
       setbufvar(draft, 'github_issue_sending', false)
       setbufvar(draft, 'github_issue_url', url)
+      if !empty(url)
+        setbufvar(draft, '&modifiable', true)
+        appendbufline(draft, '$', ['', 'Issue created:', url])
+      endif
       setbufvar(draft, '&modifiable', empty(url))
     endif
     if !empty(url)
